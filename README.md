@@ -10,7 +10,7 @@ A web-based platform for browsing, booking, and managing trekking expeditions. B
 - **Backend:** Flask
 - **Database:** SQLite
 - **Frontend:** Bootstrap
-- **ORM:** SQLAlchemy (assumed — update if using raw SQL)
+- **ORM:** SQLAlchemy
 
 ## Progress Checklist
 
@@ -20,11 +20,9 @@ A web-based platform for browsing, booking, and managing trekking expeditions. B
 - [x] SQLAlchemy models (User, Trek/Package, etc.)
 - [x] Basic Flask app setup (config, `.env` handling)
 - [x] Route skeleton (placeholder views for core pages)
-
-### 🚧 In Progress
-- [ ] User registration (password hashing via Werkzeug)
-- [ ] Login / logout (session-based or Flask-Login)
-- [ ] Role-based access (Admin vs Trekker)
+- [x] User registration (password hashing via Werkzeug)
+- [x] Login / logout (session-based or Flask-Login)
+- [x] Role-based access (Admin vs Trekker)
 
 ### ⏳ Up Next
 - [ ] Protected routes (`@login_required` decorators)
