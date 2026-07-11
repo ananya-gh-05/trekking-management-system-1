@@ -43,6 +43,7 @@ def home():
     return redirect(url_for("login"))
 
 
+# login and register routes
 @app.route("/register", methods=["POST", "GET"])
 def register():
     if request.method == "POST":
@@ -116,6 +117,7 @@ def login():
     return render_template("login.html")
 
 
+# admin dashboard and operations routes
 @app.route("/dashboard")
 def dashboard():
     if "user_id" not in session:
@@ -130,15 +132,17 @@ def dashboard():
         total_bookings = Booking.query.count()
         all_treks = Trek.query.all()
         pending_staff = Users.query.filter_by(role="staff", status="pending").all()
+        active_staff = Users.query.filter_by(role="staff", status="approved").all()
         return render_template(
             "admin/admin_dashboard.html",
             name=session["name"],
-            total_trek=total_treks,
+            total_treks=total_treks,
             total_users=total_users,
             total_staff=total_staff,
             total_bookings=total_bookings,
             all_treks=all_treks,
             pending_staff=pending_staff,
+            active_staff=active_staff,
         )
 
     elif user_role == "staff":
@@ -231,11 +235,63 @@ def create_trek():
     return render_template("admin/create_trek.html")
 
 
+@app.route("/admin/edit_trek_status/<int:trek_id>", methods=["POST"])
+def edit_track(trek_id):
+    if session.get("role") != "admin":
+        flash("Unauthorized access detected.", "danger")
+        return redirect(url_for("login"))
+    trek = Trek.query.get_or_404(trek_id)
+    new_status = request.form.get("status")
+
+    trek.status = new_status
+    db.session.commit()
+
+    return redirect(url_for("dashboard") + "#blahblah")
+
+
+@app.route("/admin/delete_trek/<int:trek_id>", methods=["POST"])
+def delete_trek(trek_id):
+    if session.get("role") != "admin":
+        flash("Unauthorized access detected.", "danger")
+        return redirect(url_for("login"))
+    trek1 = Trek.query.get_or_404(trek_id)
+    db.session.delete(trek1)
+    db.session.commit()
+    flash(f"Trek {trek_id} was deleted.", "danger")
+    return redirect(url_for("dashboard") + "#deletebutton")
+
+
 @app.route("/logout")
 def logout():
     session.clear()
     flash("you have been logged out. thank you for using our services.", "success")
     return redirect(url_for("login"))
+
+
+# staff dashboard and operations routes
+@app.route("staff/dashboard")
+def staff_dashboard():
+    if session.get("role") != "staff":
+        flash("Unauthorised access detected.", "danger")
+        return redirect(url_for("login"))
+    current_staff_id = session.get("user_id")
+    staffs_treks = Trek.query.filter_by(staff_id=current_staff_id).all()
+    return render_template("staff/staff_dashboard.html", staff_treks=staffs_treks)
+
+
+@app.route("/staff/view_manifest/<int:trek_id>")
+def view_manifest(trek_id):
+    if session.get("role") != "staff":
+        flash("Unauthorized access detected.", "danger")
+        return redirect(url_for("login"))
+    trek = Trek.query.get_or_404("trek_id")
+    if trek.staff_id != session.get("users_id"):
+        flash(
+            "Access denied. You are not assigned to this trekking expedition.", "danger"
+        )
+        return redirect(url_for("staff_dashboard"))
+    manifest = Booking.query.filter_by(trek_id=trek_id).all()
+    return render_template("staff/manifest.html", trek=trek, manifest=manifest)
 
 
 if __name__ == "__main__":

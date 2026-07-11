@@ -40,8 +40,8 @@ class Trek(db.Model):
     cost = db.Column(db.Float, nullable=True)
     staff_notes = db.Column(db.Text, nullable=True)
 
-    # Status: pending,approved,open,closed,completed
-    status = db.Column(db.String(50), default="pending")
+    # Status: open(bookings open),closed(registrationclosed/booked fully),completed(trek is done)
+    status = db.Column(db.String(50), default="open", nullable=False)
     staff_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
 
     bookings = db.relationship("Booking", backref="trek", lazy=True)
