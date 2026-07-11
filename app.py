@@ -109,7 +109,12 @@ def login():
             session["role"] = user1.role
 
             flash(f"Welcome back {user1.name}!", "success")
-            return redirect(url_for("dashboard"))
+            if user1.role == "admin":
+                return redirect(url_for("admin_dashboard"))
+            elif user1.role == "staff":
+                return redirect(url_for("staff_dashboard"))
+            else:
+                return redirect(url_for("dashboard"))
         else:
             flash("invalid credentials. try again.", "danger")
             return redirect(url_for("login"))
@@ -132,7 +137,7 @@ def dashboard():
         total_bookings = Booking.query.count()
         all_treks = Trek.query.all()
         pending_staff = Users.query.filter_by(role="staff", status="pending").all()
-        active_staff = Users.query.filter_by(role="staff", status="approved").all()
+        active_staff = Users.query.filter_by(role="staff", status="active").all()
         return render_template(
             "admin/admin_dashboard.html",
             name=session["name"],
@@ -236,46 +241,43 @@ def create_trek():
 
 
 @app.route("/admin/edit_trek_status/<int:trek_id>", methods=["POST"])
-def edit_track(trek_id):
-    if session.get("role") != "admin":
-        flash("Unauthorized access detected.", "danger")
-        return redirect(url_for("login"))
-    trek = Trek.query.get_or_404(trek_id)
-    new_status = request.form.get("status")
+def edit_trek_status(trek_id):
+    if session.get('role') != 'admin':
+        flash("Unauthorized access!", "danger")
+        return redirect(url_for('login'))
 
-    trek.status = new_status
+    trek=Trek.query.get_or_404(trek_id)
+    new_status=request.form.get("status")
+    assigned_staff_id=request.form.get("staff_id")
+
+    if new_status:
+        clean_status = new_status.strip().lower()
+        if clean_status in ['open', 'closed', 'completed']:
+            trek.status = clean_status
+        else:
+            flash(f"Invalid status value: {new_status}", "danger")
+            return redirect(url_for('dashboard') + "#assigning")
+
+    if "staff_id" in request.form:
+        if assigned_staff_id and assigned_staff_id != "None":
+            trek.staff_id = int(assigned_staff_id)
+        else:
+            trek.staff_id = None
+
     db.session.commit()
-
-    return redirect(url_for("dashboard") + "#blahblah")
-
-
-@app.route("/admin/delete_trek/<int:trek_id>", methods=["POST"])
-def delete_trek(trek_id):
-    if session.get("role") != "admin":
-        flash("Unauthorized access detected.", "danger")
-        return redirect(url_for("login"))
-    trek1 = Trek.query.get_or_404(trek_id)
-    db.session.delete(trek1)
-    db.session.commit()
-    flash(f"Trek {trek_id} was deleted.", "danger")
-    return redirect(url_for("dashboard") + "#deletebutton")
-
-
-@app.route("/logout")
-def logout():
-    session.clear()
-    flash("you have been logged out. thank you for using our services.", "success")
-    return redirect(url_for("login"))
+    flash(f"Successfully updated details for {trek.name}.", "success")
+    return redirect(url_for('dashboard'))
 
 
 # staff dashboard and operations routes
-@app.route("staff/dashboard")
+@app.route("/staff/dashboard")
 def staff_dashboard():
     if session.get("role") != "staff":
         flash("Unauthorised access detected.", "danger")
         return redirect(url_for("login"))
     current_staff_id = session.get("user_id")
     staffs_treks = Trek.query.filter_by(staff_id=current_staff_id).all()
+
     return render_template("staff/staff_dashboard.html", staff_treks=staffs_treks)
 
 
@@ -292,6 +294,15 @@ def view_manifest(trek_id):
         return redirect(url_for("staff_dashboard"))
     manifest = Booking.query.filter_by(trek_id=trek_id).all()
     return render_template("staff/manifest.html", trek=trek, manifest=manifest)
+
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("you have been logged out. thank you for using our services.", "success")
+    return redirect(url_for("login"))
+
 
 
 if __name__ == "__main__":

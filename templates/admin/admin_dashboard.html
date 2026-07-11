@@ -81,69 +81,66 @@
                             <tr>
                                 <td>T{{ trek.id }}</td>
                                 <td>{{ trek.name }}</td>
-
                                 <td>
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm {% if trek.status == 'open' %} btn-success {% elif trek.status == 'closed' %} btn-danger {% elif trek.status == 'completed' %} btn-secondary {% else %} btn-primary {% endif %}"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#statusModal{{ trek.id }}"
-                                    >
-                                        {{trek.status}}
-                                    </button>
-                                    <div
-                                        class="modal fade"
-                                        tabindex="-1"
-                                        id="statusModal{{ trek.id }}"
-                                    >
-                                        <div class="modal-dialog">
-                                            <div class="modal-content">
-                                                <div class="modal-header">
-                                                    <h6 class="modal-title">
-                                                        Change status
-                                                    </h6>
-                                                    <button
-                                                        type="button"
-                                                        class="btn-close"
-                                                        data-bs-dismiss="modal"
-                                                    ></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <form
-                                                        action="/admin/edit_trek_status/{{trek.id}}"
-                                                        method="POST"
-                                                        class="d-grid gap-2"
-                                                    >
-                                                        <button
-                                                            type="submit"
-                                                            name="status"
-                                                            value="open"
-                                                            class="btn btn-outline-success {% if trek.status=='open' %} active {% endif %}"
-                                                        >
-                                                            Open
-                                                        </button>
-                                                        <button
-                                                            type="submit"
-                                                            name="status"
-                                                            value="closed"
-                                                            class="btn btn-outline-danger {% if trek.status=='closed' %} active {% endif %}"
-                                                        >
-                                                            Closed
-                                                        </button>
-                                                        <button
-                                                            type="submit"
-                                                            name="status"
-                                                            value="completed"
-                                                            class="btn btn-outline-primary {% if trek.status=='completed' %} active {% endif %}"
-                                                        >
-                                                            Completed
-                                                        </button>
-                                                    </form>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button type="button" class="btn btn-sm {% if trek.status == 'open' %}btn-success{% elif trek.status == 'closed' %}btn-danger{% else %}btn-secondary{% endif %}" data-bs-toggle="modal" data-bs-target="#statusModal{{ trek.id }}">
+                                            {{ trek.status }}
+                                        </button>
+                                        <div class="modal fade" id="statusModal{{ trek.id }}" tabindex="-1">
+                                            <div class="modal-dialog modal-sm modal-dialog-centered">
+                                                <div class="modal-content">
+                                                    <div class="modal-header border-0 pb-0">
+                                                        <h6 class="modal-title text-muted">Change Status</h6>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <form action="/admin/edit_trek_status/{{ trek.id }}" method="POST" class="d-grid gap-2">
+                                                            <button type="submit" name="status" value="open" class="btn btn-outline-success {% if trek.status == 'open' %}active{% endif %}">Open</button>
+                                                            <button type="submit" name="status" value="closed" class="btn btn-outline-danger {% if trek.status == 'closed' %}active{% endif %}">Closed</button>
+                                                            <button type="submit" name="status" value="completed" class="btn btn-outline-secondary {% if trek.status == 'completed' %}active{% endif %}">Completed</button>
+                                                        </form>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
+
+                                        {% if trek.status == 'open' %}
+                                        <button type="button" id="assigning" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#guideModal{{ trek.id }}">
+                                            Assign Guide
+                                        </button>
+                                        <div class="modal fade" id="guideModal{{ trek.id }}" tabindex="-1">
+                                            <div class="modal-dialog modal-sm modal-dialog-centered">
+                                                <div class="modal-content">
+                                                    <div class="modal-header border-0 pb-0">
+                                                        <h6 class="modal-title text-muted">Assign the guides to their trek</h6>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body text-start">
+                                                        <form action="/admin/edit_trek_status/{{ trek.id }}" method="POST">
+                                                            <input type="hidden" name="status" value="{{ trek.status }}">
+                                                            <div class="mb-3">
+                                                                <select class="form-select form-select-sm" name="staff_id">
+                                                                    <option value="None" {% if not trek.staff_id %}selected{% endif %}>-- Unassigned --</option>
+                                                                    {% for staff in active_staff %}
+                                                                    <option value="{{ staff.id }}" {% if trek.staff_id == staff.id %}selected{% endif %}>
+                                                                        {{ staff.name }}
+                                                                    </option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            </div>
+                                                            <div class="d-grid">
+                                                                <button type="submit" class="btn btn-sm btn-primary">Save Assignment</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endif %}
                                     </div>
                                 </td>
+
+
                                 <td>
                                     <form
                                         action="/admin/delete_trek/{{trek.id}}"
@@ -194,7 +191,7 @@
                         <tr>
                             <th>Name</th>
                             <th>Email</th>
-                            <th>Action</th>
+                            <th class="text-center">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -240,7 +237,6 @@
                                         Blacklist
                                     </button>
                                 </form>
-                                b
                             </td>
                         </tr>
                         {% else %}
@@ -274,6 +270,7 @@
                                 <th>Staff ID</th>
                                 <th>Name</th>
                                 <th>Email</th>
+                                <th>Phone Number</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -282,6 +279,7 @@
                                 <td>S{{ staff.id }}</td>
                                 <td class="fw-bold">{{ staff.name }}</td>
                                 <td>{{ staff.email }}</td>
+                                <td>{{ staff.phone }}</td>
                             </tr>
                             {% else %}
                             <tr>
