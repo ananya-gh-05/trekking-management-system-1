@@ -319,8 +319,50 @@ def view_manifest(trek_id):
     return render_template("staff/manifest.html", trek=trek, manifest=manifest)
 
 
+@app.route("/staff/update_trek/<int:trek_id>", methods=["POST"])
+def staff_update_trek(trek_id):
+    if session.get("role")!="staff":
+        flash("Unauthorized access. Staff only.","danger")
+        return redirect(url_for("login"))
 
-# staff dashboard and staff action routes
+    trek=Trek.query.get_or_404(trek_id)
+
+    if trek.staff_id!=session.get("user_id"):
+        flash("Unauthorized access detected.","danger")
+        return redirect(url_for("staff_dashboard"))
+
+    new_status=request.form.get("status")
+    new_slots=request.form.get("available_slots")
+    if new_status in ['open','closed','started','completed']:
+        trek.status=new_status
+    if new_slots is not None:
+        trek.available_slots=int(new_slots)
+    db.session.commit()
+    flash(f"Operational details for trek {trek.name} have been updated.","success")
+    return redirect(url_for("staff_dashboard"))
+
+
+@app.route("/staff/cancel_booking/<int:booking_id>", methods=["POST"])
+def staff_cancel_booking(booking_id):
+    if session.get("role")!="staff":
+        flash("Unauthorized access detected.","danger")
+        return redirect(url_for("login"))
+
+    booking=Booking.query.get_or_404(booking_id)
+    trek=booking.trek
+
+    if trek.staff_id!=session.get("user_id"):
+        flash("Unauthorized access detected. You are not the assigned guide.","danger")
+        return redirect(url_for("staff_dashboard"))
+
+    db.session.delete(booking)
+    trek.available_slots+=1
+    db.session.commit()
+    flash("Booking cancelled. One slot has been added back to the capacity.","success")
+    return redirect(url_for("view_manifest",trek_id=trek.id))
+
+
+# trekker dashboard and trekker action routes
 @app.route("/dashboard")
 def trekker_dashboard():
     if session.get("role")!="user":

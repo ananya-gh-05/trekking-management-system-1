@@ -1,52 +1,62 @@
-{% extends "base.html" %} {% block content %}
-<div class="row">
+{% extends "base.html" %}
+{% block content %}
+<div class="row mb-3">
     <div class="col">
         <h2 class="fw-bold text-warning">STAFF DASHBOARD</h2>
-        <p class="text-muted">Welcome back, Staff {{session.get("name")}}.</p>
+        <p class="text-muted">Welcome back, Guide {{ session.get("name") }}.</p>
     </div>
 </div>
 
 <div class="row">
-    <div class="col">
+    <div class="col-lg-8 mb-4">
         <div class="card shadow-sm border-0">
-            <div class="card-header bg-warning text-white py-3">
-                <h5 class="mb-0">Treks currently assigned to me</h5>
+            <div class="card-header bg-warning text-dark py-3">
+                <h5 class="mb-0 fw-bold">My Assigned Treks</h5>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th>Trek Name</th>
-                                <th>Start Date</th>
-                                <th>End Date</th>
-                                <th>Status</th>
+                                <th>Trek Details</th>
+                                <th>Status & Capacity</th>
+                                <th class="text-center">Details</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {%for trek in staff_treks%}
+                            {% for trek in staff_treks %}
                             <tr>
-                                <td class="fw-bold">{{trek.name}}</td>
-                                <td>{{trek.start_date}}</td>
-                                <td>{{trek.end_date}}</td>
                                 <td>
-                                    <span class="badge {%if trek.status=='open'%}bg-success{%elif trek.status=='closed'%}bg-danger{%else%}bg-secondary{%endif%}">
-                                            {{trek.status}}
-                                    </span>
+                                    <span class="fw-bold text-dark">{{ trek.name }}</span><br>
+                                    <small class="text-muted">{{ trek.start_date }} to {{ trek.end_date }}</small>
+                                </td>
+                                <td>
+                                    <form action="/staff/update_trek/{{ trek.id }}" method="POST" class="d-flex flex-column gap-2 mt-2 mb-2">
+                                        <select name="status" class="form-select form-select-sm border-secondary">
+                                            <option value="open" {% if trek.status=='open' %}selected{% endif %}>Open</option>
+                                            <option value="closed" {% if trek.status=='closed' %}selected{% endif %}>Closed</option>
+                                            <option value="completed" {% if trek.status=='completed' %}selected{% endif %}>Completed</option>
+                                        </select>
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text bg-light text-muted" title="Available Slots">Slots</span>
+                                            <input type="number" name="available_slots" class="form-control" value="{{ trek.available_slots }}" min="0">
+                                            <button type="submit" class="btn btn-success fw-bold">Save</button>
+                                        </div>
+                                    </form>
                                 </td>
                                 <td class="text-center">
-                                    <a href="/staff/view_manifest/{{trek.id}}" class="btn btn-sm btn-outline-dark">
-                                        View Trekkers List
+                                    <a href="/staff/view_manifest/{{ trek.id }}" class="btn btn-sm btn-outline-dark w-75">
+                                        View Manifest
                                     </a>
                                 </td>
                             </tr>
-                            {%else%}
+                            {% else %}
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-4">
-                                    You have not been assigned to any upcominng treks yet.
+                                <td colspan="3" class="text-center text-muted py-5">
+                                    <h6 class="mb-0">You have not been assigned to any upcoming treks yet.</h6>
                                 </td>
                             </tr>
-                            {%endfor%}
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
@@ -54,23 +64,22 @@
         </div>
     </div>
 
-    <div class="col-md-4 mb-4">
+    <div class="col-lg-4 mb-4">
         <div class="card shadow-sm border-0 bg-light">
             <div class="card-body">
                 <h5 class="card-title fw-bold text-dark mb-3">
-                    My statistics
+                    My Statistics
                 </h5>
                 <hr />
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Total Treks:</span>
-                    <span class="fw-bold text-success">{{staff_treks|length}}</span>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-dark">Total Assigned Treks:</span>
+                    <span class="badge bg-warning text-dark fs-6">{{ staff_treks|length }}</span>
                 </div>
-                <p class="small text-muted mb-0">
-                    Contact the administrator for any changes in the assignment
-                    dates or medical details.
-                </p>
+                <div class="pt-5 small mb-0 text-muted">
+                    <p><small>(Contact the administrator for any changes in the assignment dates or medical details.)</small></p>
+                </div>
             </div>
         </div>
     </div>
 </div>
-{%endblock%}
+{% endblock %}
