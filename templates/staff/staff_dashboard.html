@@ -1,7 +1,7 @@
 {% extends "base.html" %} {% block content %}
 <div class="row">
     <div class="col">
-        <h2 class="fw-bold text-success">Staff Dashboard</h2>
+        <h2 class="fw-bold text-warning">STAFF DASHBOARD</h2>
         <p class="text-muted">Welcome back, Staff {{session.get("name")}}.</p>
     </div>
 </div>
@@ -9,8 +9,8 @@
 <div class="row">
     <div class="col">
         <div class="card shadow-sm border-0">
-            <div class="card-header bg-success text-white py-3">
-                <h5 class="mb-0">My Assigned Treks</h5>
+            <div class="card-header bg-warning text-white py-3">
+                <h5 class="mb-0">Treks currently assigned to me</h5>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -30,29 +30,20 @@
                                 <td>{{trek.start_date}}</td>
                                 <td>{{trek.end_date}}</td>
                                 <td>
-                                    <span
-                                        class="badge {%if trek.status=='open'%}bg-success{%elif trek.status=='closed'%}bg-danger{%else%}bg-secondary{%endif%}"
-                                    >
-                                        {{trek.status}}
+                                    <span class="badge {%if trek.status=='open'%}bg-success{%elif trek.status=='closed'%}bg-danger{%else%}bg-secondary{%endif%}">
+                                            {{trek.status}}
                                     </span>
                                 </td>
                                 <td class="text-center">
-                                    <a
-                                        href="/staff/view_manifest/{{trek.id}}"
-                                        class="btn btn-sm btn-outline-success"
-                                    >
+                                    <a href="/staff/view_manifest/{{trek.id}}" class="btn btn-sm btn-outline-dark">
                                         View Trekkers List
                                     </a>
                                 </td>
                             </tr>
                             {%else%}
                             <tr>
-                                <td
-                                    colspan="4"
-                                    class="text-center text-muted py-4"
-                                >
-                                    You have not been assigned to any upcominng
-                                    treks yet.
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    You have not been assigned to any upcominng treks yet.
                                 </td>
                             </tr>
                             {%endfor%}
@@ -66,15 +57,13 @@
     <div class="col-md-4 mb-4">
         <div class="card shadow-sm border-0 bg-light">
             <div class="card-body">
-                <h5 class="card-title fw-bold text-dark mb-3>">
+                <h5 class="card-title fw-bold text-dark mb-3">
                     My statistics
                 </h5>
                 <hr />
                 <div class="d-flex justify-content-between mb-2">
                     <span class="text-muted">Total Treks:</span>
-                    <span class="fw-bold text-success"
-                        >{{staff_treks|length}}</span
-                    >
+                    <span class="fw-bold text-success">{{staff_treks|length}}</span>
                 </div>
                 <p class="small text-muted mb-0">
                     Contact the administrator for any changes in the assignment

@@ -2,7 +2,7 @@
 
 <div class="row justify-content-center">
     <div class="col-md-8">
-        <a href="/dashboard" class="btn btn-outline-secondary mb-3"
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary mb-3"
             >&lt;&lt; Back to Dashboard</a
         >
         <div class="card shadow border-0">
@@ -63,7 +63,7 @@
                     </div>
 
                     <div class="row mb-3">
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label class="form-label fw-bold">Start Date</label>
                             <input
                                 type="date"
@@ -72,25 +72,13 @@
                                 required
                             />
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label class="form-label fw-bold">End Date</label>
                             <input
                                 type="date"
                                 class="form-control"
                                 name="end_date"
                                 required
-                            />
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold"
-                                >Duration (Days)</label
-                            >
-                            <input
-                                type="number"
-                                class="form-control"
-                                name="duration_days"
-                                required
-                                min="1"
                             />
                         </div>
                     </div>

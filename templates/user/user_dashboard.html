@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="fw-bold text-dark">Welcome back, Trekker {{ name }}!</h2>
+        <p class="text-muted">We are happy to have you back, have a look at your possible expeditions!</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-dark text-white py-3">
+                <h5 class="mb-0 fw-bold">Available Trekking Expeditions</h5>
+                <!--<p class="small text-muted text-white">Book today, trek tomorrow!</p>-->
+            </div>
+            <div class="card-body p-4 justify-content-between">
+                {% if open_treks %}
+                <div class="row row-cols-1 g-4">
+                    {% for trek in open_treks %}
+                    <div class="col">
+                        <div class="card h-100 border-1 shadow-sm">
+                            <div class="d-flex justify-content-between align-items-start mb-2 p-4 ">
+                                <h5 class="card-title fw-bold mb-0 text-primary">{{ trek.name }}</h5>
+                                <span class="badge bg-warning text-dark text-uppercase">{{ trek.difficulty }}</span>
+                            </div>
+                            <p class="card-text text-muted mb-2 px-4"><strong>Location: {{ trek.location }}</strong></p>
+                            <p class="card-text text-muted mb-2 px-4"><strong>Dates: {{ trek.start_date }} to {{ trek.end_date }}</strong></p>
+                            <p class="card-text text-muted mb-2 px-4"><strong>Duration: {{ trek.duration_days }}</strong></p>
+                            <p class="card-text text-muted mb-2 px-4"><strong>Meeting point: {{ trek.meeting_point }}</strong></p>
+                            <p class="card-text fw-bold text-success mb-3 px-4">Price: {{ trek.cost }}</p>
+
+                            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center px-4 py-3">
+                                <div>
+                                    {% if trek.available_slots>0 %}
+                                    {% if trek.available_slots<=3 %}
+                                    <small class="text-danger fw-bold">{{ trek.available_slots }} slots remaining.</small>
+                                    {% else %}
+                                    <small class="text-success fw-bold">{{ trek.available_slots }} slots remaining.</small>
+                                    {% endif %}
+                                    {% else %}
+                                    <small class="text-danger fw-bold">Sold Out</small>
+                                    {% endif %}
+                                </div>
+                                <form action="{{ url_for('book_trek',trek_id=trek.id) }}" method="POST">
+                                    {% if trek.available_slots>0 %}
+                                    <button type="submit" class="btn btn-primary btn-sm px-4">Book Now</button>
+                                    {% else %}
+                                    <button type="button" class="btn btn-secondary btn-sm px-3" disabled>Capacity full</button>
+                                    {% endif %}
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <p class="text-muted mb-0">Sorry, no open treks available at the moment. check later!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0 fw-bold">My Booked Trips</h5>
+            </div>
+            <div class="card-body p-3">
+                {% if my_bookings %}
+                <div class="list-group list-group-flush">
+                    {% for booking in my_bookings %}
+                    <div class="list-group-item px-0 py-3 border-bottom">
+                        <h6 class="fw-bold mb-1 text-dark">{{ booking.trek.name }}</h6>
+                        <p class="text-muted small mb-1">{{ booking.trek.start_date }} - {{ booking.trek.end_date }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <span class="badge bg-success">Confirmed slot</span>
+                            <small class="text-muted">Booked: {{ booking.booking_date.strftime('%Y-%m-%d') }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <p class="text-muted mb-0">
+                        You haven't booked any treks till now:(
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

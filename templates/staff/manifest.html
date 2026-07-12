@@ -8,7 +8,14 @@
 </div>
 <div class="row mb-4">
     <div class="col-12">
-        <h2 class="fw-bold text-dark">Trek Name: {{trek.name}}</h2>
+        <h2 class="fw-bold text-dark d-inline">Trek Name: {{trek.name}}  </h2>
+        {% if trek.status=="open" %}
+        <span class="badge bg-success ms-2">OPEN</span>
+        {% elif trek.status=="closed" %}
+        <span class="badge bg-danger ms-2">CLOSED</span>
+        {% else %}
+        <span class="badge bg-secondary ms-2">COMPLETED</span>
+        {% endif %}
         <p class="text-muted mb-0">
             Departure Date: <strong>{{trek.start_date}}</strong>
         </p>
@@ -17,7 +24,7 @@
         </p>
         <p class="text-muted">
             Total Trekkers:
-            <span class="badge badge-primary">{{manifest|length}}</span>
+            <span class="badge bg-primary">{{manifest | length}}</span>
         </p>
     </div>
 </div>
@@ -34,7 +41,7 @@
                             <tr>
                                 <th>Booking ID</th>
                                 <th>Trekker Name</th>
-                                <th>Email Contact</th>
+                                <th>Emergency Contact</th>
                                 <th>Booking Status</th>
                             </tr>
                         </thead>
@@ -43,19 +50,14 @@
                             <tr>
                                 <td>BookingID{{booking.id}}</td>
                                 <td class="fw-bold">{{booking.user.name}}</td>
-                                <td>{{booking.user.email}}</td>
+                                <td>{{booking.user.emergencycontact}}</td>
                                 <td>
-                                    <span class="badge bg-success"
-                                        >Confirmed</span
-                                    >
+                                    <span class="badge bg-success">Confirmed</span>
                                 </td>
                             </tr>
                             {%else%}
                             <tr>
-                                <td
-                                    colspan="4"
-                                    class="text-center text-muted py-5"
-                                >
+                                <td colspan="4" class="text-center text-muted py-5">
                                     <h6 class="mb-0">No bookings yet.</h6>
                                 </td>
                             </tr>

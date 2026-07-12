@@ -53,16 +53,10 @@
     <!--managing treks-->
     <div class="col-12 mb-4">
         <div class="card shadow-sm h-100 border-0">
-            <div
-                class="card-header bg-dark text-white d-flex justify-content-between align-items-center"
-            >
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">All Treks</h5>
-                <a
-                    href="/admin/create_trek"
-                    class="btn btn-sm btn-outline-light"
-                >
-                    Create new trek
-                </a>
+                <a href="/admin/create_trek"
+                    class="btn btn-sm btn-outline-light">Create new trek</a>
             </div>
             <div class="card-body p-0">
                 <!--trek table must be added over here (below this)-->
@@ -80,7 +74,18 @@
                             {% for trek in all_treks %}
                             <tr>
                                 <td>T{{ trek.id }}</td>
-                                <td>{{ trek.name }}</td>
+                                <td>
+                                    <span class="fw-bold">{{trek.name}}</span>
+                                    {% if trek.staff_id %}
+                                        {% for staff in active_staff %}
+                                        {% if staff.id==trek.staff_id %}
+                                            <span class="badge bg-info text-dark ms-2"><small>{{staff.name}}</small></span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="badge bg-secondary ms-2"><small>Unassigned</small></span>
+                                    {% endif %}
+                                </td>
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
                                         <button type="button" class="btn btn-sm {% if trek.status == 'open' %}btn-success{% elif trek.status == 'closed' %}btn-danger{% else %}btn-secondary{% endif %}" data-bs-toggle="modal" data-bs-target="#statusModal{{ trek.id }}">
@@ -146,29 +151,14 @@
                                         action="/admin/delete_trek/{{trek.id}}"
                                         method="POST"
                                         class="d-inline"
-                                        onsubmit="
-                                            return confirm(
-                                                'Are you sure you want to delete?',
-                                            );
-                                        "
-                                    >
-                                        <button
-                                            type="submit"
-                                            class="btn btn-sm btn-outline-danger"
-                                            id="deletebutton"
-                                        >
-                                            Delete
-                                        </button>
+                                        onsubmit="return confirm('Are you sure you want to delete?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" id="deletebutton">Delete</button>
                                     </form>
                                 </td>
                             </tr>
                             {% else %}
                             <tr>
-                                <td
-                                    colspan="4"
-                                    class="text-center text-muted py-3"
-                                >
-                                    No treks are found in the database.
+                                <td colspan="4" class="text-center text-muted py-3">No treks are found in the database.
                                 </td>
                             </tr>
                             {% endfor %}
@@ -191,7 +181,7 @@
                         <tr>
                             <th>Name</th>
                             <th>Email</th>
-                            <th class="text-center">Action</th>
+                            <th class="text-center" id="staffpendingtable">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -200,42 +190,16 @@
                             <td>{{ staff.name }}</td>
                             <td>{{ staff.email }}</td>
                             <td class="text-center">
-                                <form
-                                    action="/admin/approve_staff/{{ staff.id }}"
-                                    method="POST"
-                                    class="d-inline"
-                                >
-                                    <button
-                                        type="submit"
-                                        class="btn btn-sm btn-success"
-                                    >
-                                        Approve
+                                <form action="/admin/approve_staff/{{ staff.id }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Approve
                                     </button>
                                 </form>
-                                <form
-                                    action="/admin/reject_staff/{{ staff.id }}"
-                                    method="POST"
-                                    class="d-inline"
-                                >
-                                    <button
-                                        type="submit"
-                                        class="btn btn-sm btn-danger"
-                                    >
-                                        Reject
+                                <form action="/admin/reject_staff/{{ staff.id }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger">Reject
                                     </button>
                                 </form>
-                                <form
-                                    action="/admin/blacklist_staff/{{ staff.id }}"
-                                    method="POST"
-                                    class="d-inline"
-                                    onsubmit="return confirm('WARNING: Are you sure you want to permanently blacklist {{ staff.name }}?');"
-                                >
-                                    <button
-                                        type="submit"
-                                        class="btn btn-sm btn-dark"
-                                    >
-                                        Blacklist
-                                    </button>
+                                <form action="/admin/blacklist_staff/{{ staff.id }}" method="POST" class="d-inline" onsubmit="return confirm('WARNING: Are you sure you want to permanently blacklist {{ staff.name }}?');">
+                                    <button type="submit" class="btn btn-sm btn-dark">Blacklist</button>
                                 </form>
                             </td>
                         </tr>
@@ -255,13 +219,10 @@
     <div class="row">
         <div class="col-12 mb-4">
             <div class="card shadow-sm h-100 border-0">
-                <div
-                    class="card-header bg-dark text-white d-flex justify-content-between align-items-center"
-                >
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">Active staff details</h5>
                     <span class="badge bg-primary rounded-pill"
-                        >Headcount: {{active_staff|length}}</span
-                    >
+                        >Headcount: {{active_staff|length}}</span>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
@@ -283,11 +244,7 @@
                             </tr>
                             {% else %}
                             <tr>
-                                <td
-                                    colspan="5"
-                                    class="text-center text-muted py-4"
-                                >
-                                    Zero staff members currently approved.
+                                <td colspan="5" class="text-center text-muted py-4">Zero staff members currently approved.
                                 </td>
                             </tr>
                             {% endfor %}

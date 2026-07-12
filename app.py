@@ -39,31 +39,43 @@ with app.app_context():
 @app.route("/")
 def home():
     if "user_id" in session:
-        return redirect(url_for("dashboard"))
+        user_role=session.get("role")
+        if user_role=="admin":
+            return redirect(url_for("admin_dashboard"))
+        elif user_role=="staff":
+            return redirect(url_for("staff_dashboard"))
+        else:
+            return redirect(url_for("trekker_dashboard"))
     return redirect(url_for("login"))
 
 
 # login and register routes
 @app.route("/register", methods=["POST", "GET"])
 def register():
-    if request.method == "POST":
-        name = request.form.get("name")
-        email = request.form.get("email")
-        password = request.form.get("password")
-        role = request.form.get("role")
-        phone = request.form.get("phone")
-        emergencycontact = request.form.get("emergencycontact")
-        yoe = request.form.get("yoe")
+    if request.method=="POST":
+        name=request.form.get("name")
+        email=request.form.get("email")
+        password=request.form.get("password")
+        role=request.form.get("role")
+        phone=request.form.get("phone")
+        emergencycontact=request.form.get("emergencycontact")
+        yoe=request.form.get("yoe")
 
-        existing_user = Users.query.filter_by(email=email).first()
+        if role=="user" and not emergencycontact:
+            flash("Emergency contact is mandatory to be filled for a trekker.","danger")
+            return redirect(url_for("register"))
+        if role=="staff" and not yoe:
+            flash("Years of experience is mandatory to be filled for a staff member.","danger")
+            return redirect(url_for("register"))
+        existing_user=Users.query.filter_by(email=email).first()
         if existing_user:
             flash("Email already registered, please log in.", "danger")
             return redirect(url_for("login"))
 
-        status = "pending" if role == "staff" else "active"
-        hashed_psw = generate_password_hash(password)
+        status="pending" if role=="staff" else "active"
+        hashed_psw=generate_password_hash(password)
 
-        new_user = Users(
+        new_user=Users(
             name=name,
             email=email,
             password=hashed_psw,
@@ -76,10 +88,10 @@ def register():
         db.session.add(new_user)
         db.session.commit()
 
-        if role == "staff":
-            flash("staff registeration completed, wait for admin approval.", "warning")
-        if role == "user":
-            flash("user registration completed! please log in!", "success")
+        if role=="staff":
+            flash("staff registeration completed, wait for admin approval.","warning")
+        if role=="user":
+            flash("user registration completed! please log in!","success")
         return redirect(url_for("login"))
     return render_template("register.html")
 
@@ -114,7 +126,7 @@ def login():
             elif user1.role == "staff":
                 return redirect(url_for("staff_dashboard"))
             else:
-                return redirect(url_for("dashboard"))
+                return redirect(url_for("trekker_dashboard"))
         else:
             flash("invalid credentials. try again.", "danger")
             return redirect(url_for("login"))
@@ -123,14 +135,13 @@ def login():
 
 
 # admin dashboard and operations routes
-@app.route("/dashboard")
-def dashboard():
-    if "user_id" not in session:
+@app.route("/admin/dashboard")
+def admin_dashboard():
+    if session.get("role")!="admin":
         flash("access denied. please login first.", "danger")
         return redirect(url_for("login"))
 
-    user_role = session.get("role")
-    if user_role == "admin":
+    if session.get("role")=="admin":
         total_treks = Trek.query.count()
         total_users = Users.query.filter_by(role="user").count()
         total_staff = Users.query.filter_by(role="staff").count()
@@ -150,11 +161,6 @@ def dashboard():
             active_staff=active_staff,
         )
 
-    elif user_role == "staff":
-        return render_template("staff/staff_dashboard.html", name=session["name"])
-    else:
-        return render_template("user/user_dashboard.html", name=session["name"])
-
 
 @app.route("/admin/approve_staff/<int:staff_id>", methods=["POST"])
 def approve_staff(staff_id):
@@ -168,7 +174,7 @@ def approve_staff(staff_id):
         db.session.commit()
         flash(f"Staff member {staff1.name} has been approved.", "success")
 
-    return redirect(url_for("dashboard"))
+    return redirect(url_for("admin_dashboard")+"#staffpendingtable")
 
 
 @app.route("/admin/reject_staff/<int:staff_id>", methods=["POST"])
@@ -183,7 +189,7 @@ def reject_staff(staff_id):
         db.session.commit()
         flash(f"Staff member {staff1.name} has been rejected.", "danger")
 
-    return redirect(url_for("dashboard"))
+    return redirect(url_for("admin_dashboard")+"#staffpendingtable")
 
 
 @app.route("/admin/blacklist_staff/<int:staff_id>", methods=["POST"])
@@ -198,7 +204,7 @@ def blacklist_staff(staff_id):
         db.session.commit()
         flash(f"Staff member {staff1.name} has been blacklisted.", "danger")
 
-    return redirect(url_for("dashboard"))
+    return redirect(url_for("admin_dashboard")+"#staffpendingtable")
 
 
 @app.route("/admin/create_trek", methods=["POST", "GET"])
@@ -210,7 +216,6 @@ def create_trek():
         name = request.form.get("name")
         location = request.form.get("location")
         difficulty = request.form.get("difficulty")
-        duration_days = request.form.get("duration_days")
         available_slots = request.form.get("available_slots")
         meeting_point = request.form.get("meeting_point")
         cost = request.form.get("cost")
@@ -220,11 +225,19 @@ def create_trek():
         start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date()
         end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date()
 
+        if start_date>end_date:
+            flash("Error: The start date of the trek cannot be AFTER the end date!","danger")
+            return redirect(url_for("create_trek"))
+
+        duration=(end_date-start_date).days
+        if duration==0:
+            duration=1
+
         new_trek = Trek(
             name=name,
             location=location,
             difficulty=difficulty,
-            duration_days=int(duration_days),
+            duration_days=int(duration),
             available_slots=int(available_slots),
             start_date=start_date,
             end_date=end_date,
@@ -235,7 +248,7 @@ def create_trek():
         db.session.add(new_trek)
         db.session.commit()
         flash(f"Success! {name} has been added to the system.", "success")
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("admin_dashboard"))
 
     return render_template("admin/create_trek.html")
 
@@ -256,17 +269,27 @@ def edit_trek_status(trek_id):
             trek.status = clean_status
         else:
             flash(f"Invalid status value: {new_status}", "danger")
-            return redirect(url_for('dashboard') + "#assigning")
+            return redirect(url_for('admin_dashboard') + "#assigning")
 
     if "staff_id" in request.form:
         if assigned_staff_id and assigned_staff_id != "None":
-            trek.staff_id = int(assigned_staff_id)
+            new_staff_id = int(assigned_staff_id)
+            overlapping_trek=Trek.query.filter(
+                Trek.staff_id==new_staff_id,
+                Trek.id!=trek.id,
+                Trek.start_date<=trek.end_date,
+                Trek.end_date>=trek.start_date
+            ).first()
+            if overlapping_trek:
+                flash("Assignment failed as the selected guide has already been assigned a trek with overlapping timings.","danger")
+                return redirect(url_for("admin_dashboard"))
+            trek.staff_id=new_staff_id
         else:
             trek.staff_id = None
 
     db.session.commit()
     flash(f"Successfully updated details for {trek.name}.", "success")
-    return redirect(url_for('dashboard'))
+    return redirect(url_for('admin_dashboard'))
 
 
 # staff dashboard and operations routes
@@ -286,8 +309,8 @@ def view_manifest(trek_id):
     if session.get("role") != "staff":
         flash("Unauthorized access detected.", "danger")
         return redirect(url_for("login"))
-    trek = Trek.query.get_or_404("trek_id")
-    if trek.staff_id != session.get("users_id"):
+    trek = Trek.query.get_or_404(trek_id)
+    if trek.staff_id != session.get("user_id"):
         flash(
             "Access denied. You are not assigned to this trekking expedition.", "danger"
         )
@@ -297,6 +320,55 @@ def view_manifest(trek_id):
 
 
 
+# staff dashboard and staff action routes
+@app.route("/dashboard")
+def trekker_dashboard():
+    if session.get("role")!="user":
+        flash("Unauthorized access detected.","danger")
+        return redirect(url_for("login"))
+    current_user_id=session.get("user_id")
+    open_treks=Trek.query.filter_by(status="open").all()
+    my_bookings=Booking.query.filter_by(user_id=current_user_id).all()
+
+    return render_template("user/user_dashboard.html",name=session["name"],open_treks=open_treks,my_bookings=my_bookings)
+
+
+@app.route("/book_trek/<int:trek_id>",methods=["POST"])
+def book_trek(trek_id):
+    if session.get("role")!="user":
+        flash("Unauthorized access detected.","danger")
+        return redirect(url_for("login"))
+    current_user_id=session.get("user_id")
+    trek=Trek.query.get_or_404(trek_id)
+
+    if trek.available_slots<=0:
+        flash(f"Sorry, {trek.name} is fully booked!","danger")
+        return redirect(url_for("trekker_dashboard"))
+
+    existing_booking=Booking.query.filter_by(user_id=current_user_id,trek_id=trek_id).first()
+    if existing_booking:
+        flash("You have already booked a slot for this trek.","danger")
+        return redirect(url_for("trekker_dashboard"))
+    trek.available_slots-=1
+    new_booking=Booking(
+        user_id=current_user_id,
+        trek_id=trek_id,
+        booking_date=datetime.utcnow()
+    )
+    db.session.add(new_booking)
+    db.session.commit()
+    flash(f"You have successfully booked a slot for the {trek.name} trek!","success")
+    return redirect(url_for("trekker_dashboard")+"#bookedaslot")
+    # update this part after a template is made
+
+
+
+
+
+
+
+
+# logoout
 @app.route("/logout")
 def logout():
     session.clear()
