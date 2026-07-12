@@ -358,13 +358,7 @@ def book_trek(trek_id):
     db.session.add(new_booking)
     db.session.commit()
     flash(f"You have successfully booked a slot for the {trek.name} trek!","success")
-    return redirect(url_for("trekker_dashboard")+"#bookedaslot")
-    # update this part after a template is made
-
-
-
-
-
+    return redirect(url_for("trekker_dashboard"))
 
 
 
