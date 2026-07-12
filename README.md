@@ -2,9 +2,8 @@
 
 A web-based platform for browsing, booking, and managing trekking expeditions. Built with Flask, SQLite, and Bootstrap, following a backend-first development approach.
 
-## Project Status: V1 In Progress 🚧
+## Project Status: Final touch ups & corrections remain 🚧
 
-**Current focus:** User authentication (registration, login, session handling)
 
 ## Tech Stack
 - **Backend:** Flask
@@ -23,14 +22,16 @@ A web-based platform for browsing, booking, and managing trekking expeditions. B
 - [x] User registration (password hashing via Werkzeug)
 - [x] Login / logout (session-based or Flask-Login)
 - [x] Role-based access (Admin vs Trekker)
+- [x] Protected routes (`@login_required` decorators)
+- [x] Trek CRUD (create, read, update, delete trek listings)
+- [x] Booking logic (User ↔ Trek relationship/join table)
+- [x] Admin views (manage treks & bookings)
+- [x] Frontend styling pass with Bootstrap
 
-### ⏳ Up Next
-- [ ] Protected routes (`@login_required` decorators)
-- [ ] Trek CRUD (create, read, update, delete trek listings)
-- [ ] Booking logic (User ↔ Trek relationship/join table)
-- [ ] Admin views (manage treks & bookings)
-- [ ] Frontend styling pass with Bootstrap
-- [ ] End-to-end V1 testing (register → login → browse → book → view bookings)
+### Yet to be done
+- [x] End-to-end testing (register → login → browse → book → view bookings)
 
 ### 🔭 V2 (Future)
-- [ ] *(To be scoped once V1 is stable)*
+- [ ] Asynchronous Task Queuing (Celery & Redis)
+- [ ] Production-Grade Database Migration
+- [ ] RESTful API Extraction (using Flask-RESTful or FastAP)
