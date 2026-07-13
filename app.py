@@ -1,28 +1,25 @@
 import getpass
 from datetime import datetime
-
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
-
 from models import Booking, Trek, Users, db
 
-app = Flask(__name__)
-
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///trekking.db"
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["SECRET_KEY"] = "super_secret_key_for_sessions"
+app=Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"]="sqlite:///trekking.db"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"]=False
+app.config["SECRET_KEY"]="super_secret_key_for_sessions"
 
 db.init_app(app)
 
 with app.app_context():
     db.create_all()
-    admin_user = Users.query.filter_by(role="admin").first()
+    admin_user=Users.query.filter_by(role="admin").first()
     if not admin_user:
         print("first time setup detected.")
         print("creating default admin (admin@trek.com)...")
-        setup_psw = getpass.getpass("enter a secure password for this admin:")
-        hashed_psw = generate_password_hash(setup_psw)
-        new_admin = Users(
+        setup_psw=getpass.getpass("enter a secure password for this admin:")
+        hashed_psw=generate_password_hash(setup_psw)
+        new_admin=Users(
             name="Super Admin",
             email="admin@trek.com",
             password=hashed_psw,
@@ -31,9 +28,7 @@ with app.app_context():
         )
         db.session.add(new_admin)
         db.session.commit()
-        print(
-            "Database is built and default admin is created. email: admin@trek.com, admin password: use the password you entered before."
-        )
+        print("Database is built and default admin is created. email: admin@trek.com, admin password: use the password you entered before.")
 
 
 @app.route("/")
@@ -96,39 +91,33 @@ def register():
     return render_template("register.html")
 
 
-@app.route("/login", methods=["GET", "POST"])
+@app.route("/login",methods=["GET","POST"])
 def login():
-    if request.method == "POST":
-        email = request.form.get("email")
-        password = request.form.get("password")
-        user1 = Users.query.filter_by(email=email).first()
-        if user1 and check_password_hash(user1.password, password):
-            if user1.status == "blacklisted":
-                flash(
-                    "Your account has been suspended by the admin, and you cannot move forward.",
-                    "danger",
-                )
+    if request.method=="POST":
+        email=request.form.get("email")
+        password=request.form.get("password")
+        user1=Users.query.filter_by(email=email).first()
+        if user1 and check_password_hash(user1.password,password):
+            if user1.status=="blacklisted":
+                flash("Your account has been suspended by the admin, and you cannot move forward.","danger",)
                 return redirect(url_for("login"))
-            if user1.role == "staff" and user1.status == "pending":
-                flash(
-                    "Your registration is under verification. you will be notified when you're ready to go!",
-                    "warning",
-                )
+            if user1.role=="staff" and user1.status=="pending":
+                flash("Your registration is under verification. you will be notified when you're ready to go!","warning",)
                 return redirect(url_for("login"))
 
-            session["user_id"] = user1.id
-            session["name"] = user1.name
-            session["role"] = user1.role
+            session["user_id"]=user1.id
+            session["name"]=user1.name
+            session["role"]=user1.role
 
-            flash(f"Welcome back {user1.name}!", "success")
-            if user1.role == "admin":
+            flash(f"Welcome back {user1.name}!","success")
+            if user1.role=="admin":
                 return redirect(url_for("admin_dashboard"))
-            elif user1.role == "staff":
+            elif user1.role=="staff":
                 return redirect(url_for("staff_dashboard"))
             else:
                 return redirect(url_for("trekker_dashboard"))
         else:
-            flash("invalid credentials. try again.", "danger")
+            flash("invalid credentials. try again.","danger")
             return redirect(url_for("login"))
 
     return render_template("login.html")
@@ -142,15 +131,14 @@ def admin_dashboard():
         return redirect(url_for("login"))
 
     if session.get("role")=="admin":
-        total_treks = Trek.query.count()
-        total_users = Users.query.filter_by(role="user").count()
-        total_staff = Users.query.filter_by(role="staff").count()
-        total_bookings = Booking.query.count()
-        all_treks = Trek.query.all()
-        pending_staff = Users.query.filter_by(role="staff", status="pending").all()
-        active_staff = Users.query.filter_by(role="staff", status="active").all()
-        return render_template(
-            "admin/admin_dashboard.html",
+        total_treks=Trek.query.count()
+        total_users=Users.query.filter_by(role="user").count()
+        total_staff=Users.query.filter_by(role="staff").count()
+        total_bookings=Booking.query.count()
+        all_treks=Trek.query.all()
+        pending_staff=Users.query.filter_by(role="staff",status="pending").all()
+        active_staff=Users.query.filter_by(role="staff",status="active").all()
+        return render_template("admin/admin_dashboard.html",
             name=session["name"],
             total_treks=total_treks,
             total_users=total_users,
@@ -164,15 +152,15 @@ def admin_dashboard():
 
 @app.route("/admin/approve_staff/<int:staff_id>", methods=["POST"])
 def approve_staff(staff_id):
-    if session.get("role") != "admin":
-        flash("Unauthorized access!", "danger")
+    if session.get("role")!="admin":
+        flash("Unauthorized access!","danger")
         return redirect(url_for("login"))
 
-    staff1 = Users.query.get(staff_id)
-    if staff1 and staff1.role == "staff":
-        staff1.status = "active"
+    staff1=Users.query.get(staff_id)
+    if staff1 and staff1.role=="staff":
+        staff1.status="active"
         db.session.commit()
-        flash(f"Staff member {staff1.name} has been approved.", "success")
+        flash(f"Staff member {staff1.name} has been approved.","success")
 
     return redirect(url_for("admin_dashboard")+"#staffpendingtable")
 
@@ -192,38 +180,38 @@ def reject_staff(staff_id):
     return redirect(url_for("admin_dashboard")+"#staffpendingtable")
 
 
-@app.route("/admin/blacklist_staff/<int:staff_id>", methods=["POST"])
+@app.route("/admin/blacklist_staff/<int:staff_id>",methods=["POST"])
 def blacklist_staff(staff_id):
-    if session.get("role") != "admin":
-        flash("Unauthorized access detected!", "danger")
+    if session.get("role")!="admin":
+        flash("Unauthorized access detected!","danger")
         return redirect(url_for("login"))
 
-    staff1 = Users.query.get(staff_id)
-    if staff1 and staff1.role == "staff":
-        staff1.status = "blacklisted"
+    staff1=Users.query.get(staff_id)
+    if staff1 and staff1.role=="staff":
+        staff1.status="blacklisted"
         db.session.commit()
-        flash(f"Staff member {staff1.name} has been blacklisted.", "danger")
+        flash(f"Staff member {staff1.name} has been blacklisted.","danger")
 
     return redirect(url_for("admin_dashboard")+"#staffpendingtable")
 
 
-@app.route("/admin/create_trek", methods=["POST", "GET"])
+@app.route("/admin/create_trek",methods=["POST","GET"])
 def create_trek():
-    if session.get("role") != "admin":
-        flash("Unauthorised access detected!", "danger")
+    if session.get("role")!="admin":
+        flash("Unauthorised access detected!","danger")
         return redirect(url_for("login"))
-    if request.method == "POST":
-        name = request.form.get("name")
-        location = request.form.get("location")
-        difficulty = request.form.get("difficulty")
-        available_slots = request.form.get("available_slots")
-        meeting_point = request.form.get("meeting_point")
-        cost = request.form.get("cost")
-        start_date_str = request.form.get("start_date")
-        end_date_str = request.form.get("end_date")
+    if request.method=="POST":
+        name=request.form.get("name")
+        location=request.form.get("location")
+        difficulty=request.form.get("difficulty")
+        available_slots=request.form.get("available_slots")
+        meeting_point=request.form.get("meeting_point")
+        cost=request.form.get("cost")
+        start_date_str=request.form.get("start_date")
+        end_date_str=request.form.get("end_date")
 
-        start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date()
-        end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date()
+        start_date=datetime.strptime(start_date_str, "%Y-%m-%d").date()
+        end_date=datetime.strptime(end_date_str, "%Y-%m-%d").date()
 
         if start_date>end_date:
             flash("Error: The start date of the trek cannot be AFTER the end date!","danger")
@@ -255,7 +243,7 @@ def create_trek():
 
 @app.route("/admin/edit_trek_status/<int:trek_id>", methods=["POST"])
 def edit_trek_status(trek_id):
-    if session.get('role') != 'admin':
+    if session.get('role')!='admin':
         flash("Unauthorized access!", "danger")
         return redirect(url_for('login'))
 
@@ -264,9 +252,9 @@ def edit_trek_status(trek_id):
     assigned_staff_id=request.form.get("staff_id")
 
     if new_status:
-        clean_status = new_status.strip().lower()
+        clean_status=new_status.strip().lower()
         if clean_status in ['open', 'closed', 'completed']:
-            trek.status = clean_status
+            trek.status=clean_status
         else:
             flash(f"Invalid status value: {new_status}", "danger")
             return redirect(url_for('admin_dashboard') + "#assigning")
@@ -295,28 +283,26 @@ def edit_trek_status(trek_id):
 # staff dashboard and operations routes
 @app.route("/staff/dashboard")
 def staff_dashboard():
-    if session.get("role") != "staff":
-        flash("Unauthorised access detected.", "danger")
+    if session.get("role")!="staff":
+        flash("Unauthorised access detected.","danger")
         return redirect(url_for("login"))
-    current_staff_id = session.get("user_id")
-    staffs_treks = Trek.query.filter_by(staff_id=current_staff_id).all()
+    current_staff_id=session.get("user_id")
+    staffs_treks=Trek.query.filter_by(staff_id=current_staff_id).all()
 
-    return render_template("staff/staff_dashboard.html", staff_treks=staffs_treks)
+    return render_template("staff/staff_dashboard.html",staff_treks=staffs_treks)
 
 
 @app.route("/staff/view_manifest/<int:trek_id>")
 def view_manifest(trek_id):
-    if session.get("role") != "staff":
-        flash("Unauthorized access detected.", "danger")
+    if session.get("role")!="staff":
+        flash("Unauthorized access detected.","danger")
         return redirect(url_for("login"))
-    trek = Trek.query.get_or_404(trek_id)
-    if trek.staff_id != session.get("user_id"):
-        flash(
-            "Access denied. You are not assigned to this trekking expedition.", "danger"
-        )
+    trek=Trek.query.get_or_404(trek_id)
+    if trek.staff_id!=session.get("user_id"):
+        flash("Access denied. You are not assigned to this trekking expedition.", "danger")
         return redirect(url_for("staff_dashboard"))
-    manifest = Booking.query.filter_by(trek_id=trek_id).all()
-    return render_template("staff/manifest.html", trek=trek, manifest=manifest)
+    manifest=Booking.query.filter_by(trek_id=trek_id).all()
+    return render_template("staff/manifest.html",trek=trek,manifest=manifest)
 
 
 @app.route("/staff/update_trek/<int:trek_id>", methods=["POST"])
