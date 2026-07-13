@@ -1,4 +1,3 @@
-import getpass
 from datetime import datetime
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -17,7 +16,7 @@ with app.app_context():
     if not admin_user:
         print("first time setup detected.")
         print("creating default admin (admin@trek.com)...")
-        setup_psw=getpass.getpass("enter a secure password for this admin:")
+        setup_psw="password"
         hashed_psw=generate_password_hash(setup_psw)
         new_admin=Users(
             name="Super Admin",
@@ -213,6 +212,9 @@ def create_trek():
         start_date=datetime.strptime(start_date_str, "%Y-%m-%d").date()
         end_date=datetime.strptime(end_date_str, "%Y-%m-%d").date()
 
+        if start_date<date.today():
+            flash("Error: The start date of the trek cannot be in the past!","danger")
+            return redirect(url_for("create_trek"))
         if start_date>end_date:
             flash("Error: The start date of the trek cannot be AFTER the end date!","danger")
             return redirect(url_for("create_trek"))
@@ -348,17 +350,61 @@ def staff_cancel_booking(booking_id):
     return redirect(url_for("view_manifest",trek_id=trek.id))
 
 
+
 # trekker dashboard and trekker action routes
-@app.route("/dashboard")
+@app.route("/dashboard", methods=["GET"])
 def trekker_dashboard():
     if session.get("role")!="user":
         flash("Unauthorized access detected.","danger")
         return redirect(url_for("login"))
-    current_user_id=session.get("user_id")
-    open_treks=Trek.query.filter_by(status="open").all()
-    my_bookings=Booking.query.filter_by(user_id=current_user_id).all()
 
-    return render_template("user/user_dashboard.html",name=session["name"],open_treks=open_treks,my_bookings=my_bookings)
+    current_user_id=session.get("user_id")
+    search_query=request.args.get("search","")
+    difficulty_filter=request.args.get("difficulty","")
+    location_filter=request.args.get("location","")
+
+    query=Trek.query.filter_by(status="open")
+    if search_query:
+        query=query.filter(Trek.name.ilike(f"%{search_query}%"))
+    if difficulty_filter:
+        query=query.filter_by(difficulty=difficulty_filter)
+    if location_filter:
+        query=query.filter(Trek.location.ilike(f"%{location_filter}%"))
+
+    open_treks=query.all()
+
+    locations=db.session.query(Trek.location).filter_by(status="open").distinct().all()
+    unique_locations=[loc[0] for loc in locations]
+
+    active_bookings = Booking.query.join(Trek).filter(Booking.user_id == current_user_id,Trek.status != 'completed').order_by(Booking.booking_date.desc()).all()
+
+    my_bookings=Booking.query.filter_by(user_id=current_user_id).order_by(Booking.booking_date.desc()).all()
+
+    return render_template(
+        "user/user_dashboard.html",
+        name=session["name"],
+        open_treks=open_treks,
+        my_bookings=my_bookings,
+        unique_locations=unique_locations,
+        active_bookings=active_bookings,
+        search_query=search_query,
+        difficulty_filter=difficulty_filter,
+        location_filter=location_filter
+    )
+
+
+@app.route("/history",methods=["GET"])
+def trekker_history():
+    if session.get("role")!="user":
+        flash("Unauthorized access detected.","danger")
+        return redirect(url_for("login"))
+
+    current_user_id=session.get("user_id")
+
+    past_history=Booking.query.join(Trek).filter(
+        Booking.user_id==current_user_id,
+        Trek.status=='completed').order_by(Booking.booking_date.desc()).all()
+    return render_template("user/history.html",past_history=past_history)
 
 
 @app.route("/book_trek/<int:trek_id>",methods=["POST"])

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-auto">
+        <a href="/dashboard" class="btn btn-outline-secondary btn-sm">
+            &larr;&larr; Back to Dashboard
+        </a>
+    </div>
+    <div class="col">
+        <h2 class="fw-bold text-dark mb-0">My Trekking History</h2>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 bg-light">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-secondary">
+                    <tr>
+                        <th>Trek Name</th>
+                        <th>Location</th>
+                        <th>Expedition Dates</th>
+                        <th>Assigned guide</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for history in past_history %}
+                    <tr>
+                        <td class="fw-bold text-dark">{{ history.trek.name }}</td>
+                        <td>{{ history.trek.location }}</td>
+                        <td>{{ history.trek.start_date }} to {{ history.trek.end_date }}</td>
+                        <td class="text-muted">
+                            {{ history.trek.staff.name if history.trek.staff else 'N/A' }}
+                        </td>
+                        <td>
+                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Completed</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <h6 class="mb-0">You haven't completed any treks yet. Time to hit the trail!</h6>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
