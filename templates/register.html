@@ -8,130 +8,64 @@
             <div class="card-body p-4">
                 <form method="POST" action="/register">
                     <div class="mb-4">
-                        <label
-                            for="role"
-                            class="form-label fw-bold text-primary"
-                            >Select Role</label
-                        >
-                        <select
-                            class="form-select border-primary shadow-sm"
-                            id="role"
-                            name="role"
-                            required
-                        >
+                        <label for="role" class="form-label fw-bold text-primary">Select Role</label>
+                        <select class="form-select border-primary shadow-sm" id="role" name="role" required>
                             <option value="" disabled selected>
                                 Choose your role
                             </option>
                             <option value="user">Trekker (User)</option>
                             <option value="staff">Trek Staff</option>
                         </select>
-                        <div class="form-text">
-                            Staff accounts will need admin approval before they
-                            can log in into their accounts. this will take time.
-                        </div>
+                        <div class="form-text">Staff accounts will need admin approval before they can log in into their accounts. this will take time.</div>
                     </div>
                     <hr class="my-4" />
                     <!--name input-->
                     <div class="mb-3">
-                        <label for="name" class="form-label fw-bold"
-                            >Full Name</label
-                        >
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="name"
-                            name="name"
-                            required
-                        />
+                        <label for="name" class="form-label fw-bold">Full Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required/>
                     </div>
                     <!--email input-->
                     <div class="mb-3">
-                        <label for="email" class="form-label fw-bold"
-                            >Email address</label
-                        >
-                        <input
-                            type="email"
-                            class="form-control"
-                            id="email"
-                            name="email"
-                            required
-                        />
+                        <label for="email" class="form-label fw-bold">Email address</label>
+                        <input type="email" class="form-control" id="email" name="email" required/>
                     </div>
                     <!--phone number input-->
                     <div class="mb-3">
-                        <label for="phone" class="form-label fw-bold"
-                            >Phone number</label
-                        >
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="phone"
-                            name="phone"
-                            required
-                        />
+                        <label for="phone" class="form-label fw-bold">Phone number</label>
+                        <input type="text" class="form-control" id="phone" name="phone" required/>
                     </div>
                     <!--emergency contact and years of exp input-->
-                    <!--gotta check this once, cuz im not so sure (text-muted part)-->
+
+                    <!--gotta check-->
                     <div class="row mt-4 mb-3">
                         <div class="col-md-6">
-                            <label
-                                for="emergencycontact"
-                                class="form-label fw-bold"
-                                >Emergency contact</label
-                            >
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="emergencycontact"
-                                name="emergencycontact"
-                            />
+                            <label for="emergencycontact" class="form-label fw-bold">Emergency contact</label>
+                            <input type="text" class="form-control" id="emergencycontact" name="emergencycontact"/>
                             <div class="form-text text-muted">
                                 (required for trekkers)
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label for="yoe" class="form-label fw-bold"
-                                >Years of Experience</label
-                            >
-                            <input
-                                type="number"
-                                class="form-control"
-                                id="yoe"
-                                name="yoe"
-                            />
+                            <label for="yoe" class="form-label fw-bold">Years of Experience</label>
+                            <input type="number" class="form-control" id="yoe" name="yoe"/>
                             <div class="form-text text-muted">
                                 (required for staff)
                             </div>
                         </div>
                     </div>
                     <hr class="my-4" />
-                    <!--taking password as input-->
+                    <!--taking password-->
                     <div class="mb-4">
-                        <label for="password" class="form label fw-bold"
-                            >Password</label
-                        >
-                        <input
-                            type="password"
-                            class="form-control"
-                            id="password"
-                            name="password"
-                            required
-                        />
+                        <label for="password" class="form label fw-bold">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required/>
                     </div>
                     <div class="d-grid">
-                        <button type="submit" class="btn btn-primary btn-lg">
-                            Register
-                        </button>
+                        <button type="submit" class="btn btn-primary btn-lg">Register</button>
                     </div>
                 </form>
             </div>
             <div class="card-footer text-center bg-white py-3">
-                <small class="text-muted"
-                    >Already registered?
-                    <a href="/login" class="text-decoration-none fw-bold"
-                        >Login</a
-                    ></small
-                >
+                <small class="text-muted">Already registered?<a href="/login" class="text-decoration-none fw-bold">Login</a></small>
             </div>
         </div>
     </div>

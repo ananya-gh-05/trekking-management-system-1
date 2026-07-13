@@ -69,16 +69,7 @@ def register():
         status="pending" if role=="staff" else "active"
         hashed_psw=generate_password_hash(password)
 
-        new_user=Users(
-            name=name,
-            email=email,
-            password=hashed_psw,
-            role=role,
-            phone=phone,
-            emergencycontact=emergencycontact,
-            yoe=yoe,
-            status=status,
-        )
+        new_user=Users(name=name,email=email,password=hashed_psw,role=role,phone=phone,emergencycontact=emergencycontact,yoe=yoe,status=status,)
         db.session.add(new_user)
         db.session.commit()
 
@@ -107,7 +98,6 @@ def login():
             session["user_id"]=user1.id
             session["name"]=user1.name
             session["role"]=user1.role
-
             flash(f"Welcome back {user1.name}!","success")
             if user1.role=="admin":
                 return redirect(url_for("admin_dashboard"))
@@ -128,7 +118,6 @@ def admin_dashboard():
     if session.get("role")!="admin":
         flash("access denied. please login first.", "danger")
         return redirect(url_for("login"))
-
     if session.get("role")=="admin":
         total_treks=Trek.query.count()
         total_users=Users.query.filter_by(role="user").count()
@@ -149,12 +138,12 @@ def admin_dashboard():
         )
 
 
+
 @app.route("/admin/approve_staff/<int:staff_id>", methods=["POST"])
 def approve_staff(staff_id):
     if session.get("role")!="admin":
         flash("Unauthorized access!","danger")
         return redirect(url_for("login"))
-
     staff1=Users.query.get(staff_id)
     if staff1 and staff1.role=="staff":
         staff1.status="active"
@@ -360,16 +349,16 @@ def trekker_dashboard():
 
     current_user_id=session.get("user_id")
     search_query=request.args.get("search","")
-    difficulty_filter=request.args.get("difficulty","")
-    location_filter=request.args.get("location","")
+    diff_filter=request.args.get("difficulty","")
+    loc_filter=request.args.get("location","")
 
     query=Trek.query.filter_by(status="open")
     if search_query:
         query=query.filter(Trek.name.ilike(f"%{search_query}%"))
-    if difficulty_filter:
-        query=query.filter_by(difficulty=difficulty_filter)
-    if location_filter:
-        query=query.filter(Trek.location.ilike(f"%{location_filter}%"))
+    if diff_filter:
+        query=query.filter_by(difficulty=diff_filter)
+    if loc_filter:
+        query=query.filter(Trek.location.ilike(f"%{loc_filter}%"))
 
     open_treks=query.all()
 
@@ -377,20 +366,17 @@ def trekker_dashboard():
     unique_locations=[loc[0] for loc in locations]
 
     active_bookings = Booking.query.join(Trek).filter(Booking.user_id == current_user_id,Trek.status != 'completed').order_by(Booking.booking_date.desc()).all()
-
     my_bookings=Booking.query.filter_by(user_id=current_user_id).order_by(Booking.booking_date.desc()).all()
 
-    return render_template(
-        "user/user_dashboard.html",
+    return render_template("user/user_dashboard.html",
         name=session["name"],
         open_treks=open_treks,
         my_bookings=my_bookings,
         unique_locations=unique_locations,
         active_bookings=active_bookings,
         search_query=search_query,
-        difficulty_filter=difficulty_filter,
-        location_filter=location_filter
-    )
+        diff_filter=diff_filter,
+        loc_filter=loc_filter)
 
 
 @app.route("/history",methods=["GET"])
@@ -424,16 +410,12 @@ def book_trek(trek_id):
         flash("You have already booked a slot for this trek.","danger")
         return redirect(url_for("trekker_dashboard"))
     trek.available_slots-=1
-    new_booking=Booking(
-        user_id=current_user_id,
-        trek_id=trek_id,
-        booking_date=datetime.utcnow()
+    new_booking=Booking(user_id=current_user_id,trek_id=trek_id,booking_date=datetime.utcnow()
     )
     db.session.add(new_booking)
     db.session.commit()
     flash(f"You have successfully booked a slot for the {trek.name} trek!","success")
     return redirect(url_for("trekker_dashboard"))
-
 
 
 # logoout

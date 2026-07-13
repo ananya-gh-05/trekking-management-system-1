@@ -19,16 +19,16 @@
                 <select name="location" class="form-select form-select-sm">
                     <option value="">All Locations</option>
                     {% for loc in unique_locations %}
-                        <option value="{{ loc }}" {% if location_filter==loc %}selected{% endif %}>{{ loc }}</option>
+                        <option value="{{ loc }}" {% if loc_filter==loc %}selected{% endif %}>{{ loc }}</option>
                     {% endfor %}
                 </select>
             </div>
             <div class="col-md-3">
                 <select name="difficulty" class="form-select form-select-sm">
                     <option value="">All Difficulties</option>
-                    <option value="easy"{% if difficulty_filter=='easy' %}selected{% endif %}>Easy</option>
-                    <option value="medium" {% if difficulty_filter=='medium' %}selected{% endif %}>Medium</option>
-                    <option value="hard" {% if difficulty_filter=='hard' %}selected{% endif %}>Hard</option>
+                    <option value="easy"{% if diff_filter=='easy' %}selected{% endif %}>Easy</option>
+                    <option value="medium" {% if diff_filter=='medium' %}selected{% endif %}>Medium</option>
+                    <option value="hard" {% if diff_filter=='hard' %}selected{% endif %}>Hard</option>
                 </select>
             </div>
             <div class="col-md-2 d-flex gap-2">
