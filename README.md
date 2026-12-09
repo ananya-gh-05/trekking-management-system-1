@@ -57,6 +57,15 @@ trekking-management-system-mad1/
 
 **Completed** – Core application functionality, role-based access, trekking management, booking workflows, and end-to-end testing have been implemented.
 
+## Contribution & Repository History
+
+This is an individual project developed as part of the Modern Application Development I (MAD I) coursework at IIT Madras.
+
+The original development commits were made using my IIT Madras GitHub account (`23f3003308`). The repository was subsequently mirrored to my personal GitHub account (`ananya-gh-05`) while preserving the original commit history.
+
+Both GitHub accounts belong to the same author, and the project was independently developed.
+
+
 ## Author
 
 Developed as part of the Modern Application Development I (MAD I) coursework at IIT Madras.
