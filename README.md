@@ -1,37 +1,62 @@
 # Trekking Management System
 
-A web-based platform for browsing, booking, and managing trekking expeditions. Built with Flask, SQLite, and Bootstrap, following a backend-first development approach.
-
-## Project Status: Final touch ups & corrections remain 🚧
-
+A full-stack web application for managing trekking expeditions, allowing users to explore treks, make bookings, and manage their trekking activities. The platform provides separate interfaces and functionalities for users, staff, and administrators.
 
 ## Tech Stack
-- **Backend:** Flask
+
+- **Backend:** Python, Flask
 - **Database:** SQLite
-- **Frontend:** Bootstrap
-- **ORM:** SQLAlchemy
+- **ORM:** Flask-SQLAlchemy
+- **Frontend:** HTML, CSS, Bootstrap, Jinja2
+- **Authentication:** Flask sessions, Werkzeug password hashing
 
-## Progress Checklist
+## Features
 
-### ✅ Completed
-- [x] Project scaffolding (folder structure: templates, static, models, routes)
-- [x] Database schema design
-- [x] SQLAlchemy models (User, Trek/Package, etc.)
-- [x] Basic Flask app setup (config, `.env` handling)
-- [x] Route skeleton (placeholder views for core pages)
-- [x] User registration (password hashing via Werkzeug)
-- [x] Login / logout (session-based or Flask-Login)
-- [x] Role-based access (Admin vs Trekker)
-- [x] Protected routes (`@login_required` decorators)
-- [x] Trek CRUD (create, read, update, delete trek listings)
-- [x] Booking logic (User ↔ Trek relationship/join table)
-- [x] Admin views (manage treks & bookings)
-- [x] Frontend styling pass with Bootstrap
+### User
+- Register and log in securely.
+- Browse available trekking packages.
+- View trek details and availability.
+- Book trekking expeditions.
+- View booking history.
 
-### Yet to be done
-- [x] End-to-end testing (register → login → browse → book → view bookings)
+### Staff
+- Access assigned trekking expeditions.
+- Manage trek-related activities.
+- View participants and booking information.
 
-### 🔭 V2 (Future)
-- [ ] Asynchronous Task Queuing (Celery & Redis)
-- [ ] Production-Grade Database Migration
-- [ ] RESTful API Extraction (using Flask-RESTful or FastAP)
+### Admin
+- Manage trekking packages (Create, Read, Update, Delete).
+- Manage user and staff accounts.
+- Monitor bookings and trekking activities.
+- Manage platform information.
+
+## Application Architecture
+
+The application follows a Flask-based server-side architecture:
+
+- **Flask** handles routing, application logic, and request processing.
+- **Flask-SQLAlchemy** manages database operations through ORM models.
+- **SQLite** provides persistent data storage.
+- **Jinja2** renders dynamic HTML templates.
+- **Bootstrap** provides responsive UI components and styling.
+
+## Project Structure
+
+```text
+trekking-management-system-mad1/
+│
+├── app.py
+├── models.py
+├── templates/
+├── static/
+├── instance/
+└── ...
+```
+
+## Project Status
+
+**Completed** – Core application functionality, role-based access, trekking management, booking workflows, and end-to-end testing have been implemented.
+
+## Author
+
+Developed as part of the Modern Application Development I (MAD I) coursework at IIT Madras.
